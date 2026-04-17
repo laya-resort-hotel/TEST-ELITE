@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <title>LAYA Resident – Admin Dashboard</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0f12" />
+  <meta name="description" content="LAYA Resident Elite Black Card web app" />
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./assets/css/base.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+  <link rel="stylesheet" href="./assets/css/responsive.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+  <script type="module" src="./assets/js/main.js?v=20260404fix5"></script>
+</head>
+<body data-page="admin">
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">LAYA RESIDENT</div>
+        <h1><a class="brand-link" href="./index.html">Elite Black Card</a></h1>
+      </div>
+      <div class="page-actions">
+        <span class="badge-inline"><span>Firebase</span><strong id="firebaseState">Loading...</strong></span>
+        <span class="badge-inline"><span>User</span><strong id="authState">Checking...</strong></span>
+        <span class="badge-inline"><span>Mode</span><strong id="modeState">Loading</strong></span>
+        <button id="logoutBtn" class="ghost-btn hidden">Logout</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="panel page-hero">
+        <div class="eyebrow gold">Admin Dashboard</div>
+        <h2>Single-page CMS</h2>
+        <p class="page-intro">รวมการจัดการ News / Promotions / Benefits ไว้ในหน้าเดียวแบบแท็บ เพื่อให้ทำงานหลังบ้านง่ายขึ้น ไม่ต้องสลับหลายหน้า</p>
+        <div class="grid-3 compact-grid">
+          <div class="metric-card"><span>Total Residents</span><strong id="kpiResidents">0</strong></div>
+          <div class="metric-card"><span>Issued Points</span><strong id="kpiPoints">0</strong></div>
+          <div class="metric-card"><span>Total Spend</span><strong id="kpiSpend">฿0</strong></div>
+        </div>
+        <div class="row gap wrap mt-md">
+          <button id="loadAdminDataBtn" class="primary-btn">Refresh Dashboard</button>
+          <a class="ghost-btn" href="./resident-management.html">Resident CRM</a>
+          <a class="ghost-btn" href="./members.html">Legacy Members Page</a>
+          <a class="ghost-btn" href="./home.html">Resident Path</a>
+        </div>
+      </section>
+
+      <section class="admin-grid mt-lg">
+        <div class="panel">
+          <div class="section-head">
+            <h3>Member Preview</h3>
+            <span class="eyebrow">Recent members</span>
+          </div>
+          <div id="residentSearchResults" class="card-list"></div>
+        </div>
+        <div class="panel">
+          <div class="section-head">
+            <h3>Add Spend & Points</h3>
+            <span class="eyebrow">QR / Manual entry</span>
+          </div>
+          <label class="field-label" for="spendMemberCode">Member Code</label>
+          <input id="spendMemberCode" class="input" type="text" placeholder="LAYA-0001" />
+          <label class="field-label" for="spendMemberName">Member Name</label>
+          <input id="spendMemberName" class="input" type="text" placeholder="Noi Resident" />
+          <label class="field-label" for="spendOutlet">Outlet</label>
+          <input id="spendOutlet" class="input" type="text" placeholder="Aroonsawat" />
+          <div class="grid-2 mt-sm">
+            <div>
+              <label class="field-label" for="spendAmount">Amount (THB)</label>
+              <input id="spendAmount" class="input" type="number" placeholder="2500" />
+            </div>
+            <div>
+              <label class="field-label" for="pointRate">Point Rate</label>
+              <input id="pointRate" class="input" type="number" value="1" min="0" step="0.1" />
+            </div>
+          </div>
+          <div class="row gap wrap mt-md">
+            <button id="addSpendBtn" class="primary-btn">Save Transaction</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel mt-lg admin-cms-panel">
+        <div class="section-head admin-cms-head">
+          <div>
+            <div class="eyebrow gold">Content Manager</div>
+            <h3>News / Promotions / Benefits / Members</h3>
+          </div>
+          <div class="row gap wrap">
+            <button id="newContentItemBtn" class="primary-btn">New item</button>
+            <button id="refreshContentBtn" class="ghost-btn">Refresh current tab</button>
+          </div>
+        </div>
+
+        <div class="admin-tabbar" role="tablist" aria-label="Admin content tabs">
+          <button class="admin-tab-btn active" data-admin-tab="news" role="tab" aria-selected="true">News</button>
+          <button class="admin-tab-btn" data-admin-tab="promotions" role="tab" aria-selected="false">Promotions</button>
+          <button class="admin-tab-btn" data-admin-tab="benefits" role="tab" aria-selected="false">Benefits</button>
+          <button class="admin-tab-btn" data-admin-tab="members" role="tab" aria-selected="false">Members</button>
+        </div>
+
+        <div class="info-note mt-sm" id="adminContentNote">เลือกแท็บเพื่อจัดการรายการในหมวดนั้น ๆ ข้อมูลที่แก้ค้างไว้ของแต่ละแท็บจะถูกจำไว้ในหน้าเดียวนี้</div>
+
+        <div id="adminContentLayout" class="admin-content-layout mt-md">
+          <aside class="panel admin-side-list">
+            <div class="panel-title-row">
+              <div>
+                <div class="eyebrow" id="adminTabEyebrow">News</div>
+                <h4 id="adminTabTitle">News items</h4>
+              </div>
+              <span class="badge-inline"><span>Items</span><strong id="adminItemCount">0</strong></span>
+            </div>
+            <div id="adminContentList" class="admin-content-list"></div>
+          </aside>
+
+          <section class="panel admin-editor-panel">
+            <div class="panel-title-row">
+              <div>
+                <div class="eyebrow gold" id="editorTypeLabel">News</div>
+                <h4 id="editorModeLabel">Create new item</h4>
+              </div>
+              <span class="badge-inline"><span>Doc ID</span><strong id="editorDocIdLabel">Not created</strong></span>
+            </div>
+
+            <div class="readonly-note" id="cmsReadOnlyNote">หน้านี้จะบันทึกได้เมื่อ login เป็น admin / manager / staff และเชื่อม Firebase สำเร็จ</div>
+
+            <div class="grid-2 mt-md admin-editor-grid">
+              <div>
+                <label class="field-label" for="contentTitle">Title</label>
+                <input id="contentTitle" class="input" type="text" placeholder="Title" />
+              </div>
+              <div>
+                <label class="field-label" for="contentCtaLabel">CTA label</label>
+                <input id="contentCtaLabel" class="input" type="text" placeholder="Learn more" />
+              </div>
+            </div>
+
+            <label class="field-label" for="contentSummary">Summary</label>
+            <textarea id="contentSummary" class="input textarea textarea-sm" placeholder="Short summary"></textarea>
+
+            <label class="field-label" for="contentFullDetails">Full details</label>
+            <textarea id="contentFullDetails" class="input textarea" placeholder="Full details"></textarea>
+
+            <label class="field-label" for="contentTerms">Terms</label>
+            <textarea id="contentTerms" class="input textarea textarea-sm" placeholder="One term per line"></textarea>
+
+            <div class="admin-editor-grid mt-md">
+              <div class="cms-cover-preview-wrap">
+                <div class="panel-title-row compact-row">
+                  <h5>Cover image</h5>
+                  <button id="clearCoverBtn" class="ghost-btn" type="button">Clear cover</button>
+                </div>
+                <div class="cms-cover-preview">
+                  <img id="contentCoverPreview" class="hidden" alt="Cover preview" />
+                  <div id="contentCoverPreviewEmpty" class="cms-cover-placeholder">No cover selected</div>
+                </div>
+                <input id="contentCoverFile" class="input" type="file" accept="image/*" />
+                <div class="row gap wrap">
+                  <button id="uploadCoverBtn" class="primary-btn" type="button">Upload Cover</button>
+                </div>
+                <input id="contentCoverImageUrl" class="input" type="text" placeholder="Cover image URL (auto-filled after upload)" />
+                <div id="contentCoverMeta" class="upload-note hidden"></div>
+                <div id="contentUploadStatus" class="upload-note hidden"></div>
+              </div>
+
+              <div>
+                <div class="panel-title-row compact-row">
+                  <h5>Gallery images</h5>
+                  <span id="contentGalleryCount" class="muted">0 images</span>
+                </div>
+                <input id="contentGalleryFiles" class="input" type="file" accept="image/*" multiple />
+                <div class="row gap wrap mt-sm">
+                  <button id="uploadGalleryBtn" class="primary-btn" type="button">Upload Gallery Images</button>
+                </div>
+                <div id="contentGalleryUploadStatus" class="upload-note hidden"></div>
+                <div id="contentGalleryPreviewList" class="gallery-preview-list admin-gallery-list"></div>
+              </div>
+            </div>
+
+            <div class="row gap wrap mt-lg">
+              <button id="saveContentBtn" class="primary-btn" type="button">Save Content</button>
+              <button id="cancelContentEditBtn" class="ghost-btn" type="button">Cancel edit</button>
+              <button id="deleteContentBtn" class="danger-btn" type="button">Delete Item</button>
+            </div>
+
+          </section>
+        </div>
+
+        <div id="adminMembersLayout" class="admin-content-layout mt-md hidden">
+          <aside class="panel admin-side-list">
+            <div class="panel-title-row">
+              <div>
+                <div class="eyebrow" id="memberTabEyebrow">Members</div>
+                <h4 id="memberTabTitle">Member records</h4>
+              </div>
+              <span class="badge-inline"><span>Members</span><strong id="memberItemCount">0</strong></span>
+            </div>
+            <div id="adminMembersList" class="admin-content-list"></div>
+          </aside>
+
+          <section class="panel admin-editor-panel">
+            <div class="panel-title-row">
+              <div>
+                <div class="eyebrow gold">Members</div>
+                <h4 id="memberEditorModeLabel">Create new member</h4>
+              </div>
+              <span class="badge-inline"><span>Member ID</span><strong id="memberEditorDocIdLabel">Not created</strong></span>
+            </div>
+
+            <div class="readonly-note" id="memberReadOnlyNote">หน้านี้จะบันทึกได้เมื่อ login เป็น admin / manager / staff และเชื่อม Firebase สำเร็จ</div>
+
+            <div class="grid-2 mt-md admin-editor-grid">
+              <div>
+                <label class="field-label" for="memberIdInput">Member ID</label>
+                <input id="memberIdInput" class="input" type="text" placeholder="ECB000001" />
+              </div>
+              <div>
+                <label class="field-label" for="memberCardCodeInput">Public Card Code</label>
+                <input id="memberCardCodeInput" class="input" type="text" placeholder="LAYA-8F4K2P" />
+              </div>
+            </div>
+
+            <div class="grid-2 mt-md admin-editor-grid">
+              <div>
+                <label class="field-label" for="memberFullNameInput">Full name</label>
+                <input id="memberFullNameInput" class="input" type="text" placeholder="Mr. John Smith" />
+              </div>
+              <div>
+                <label class="field-label" for="memberEmailInput">Email</label>
+                <input id="memberEmailInput" class="input" type="email" placeholder="john@example.com" />
+              </div>
+            </div>
+
+            <div class="grid-2 mt-md admin-editor-grid">
+              <div>
+                <label class="field-label" for="memberFirstNameInput">First name</label>
+                <input id="memberFirstNameInput" class="input" type="text" placeholder="John" />
+              </div>
+              <div>
+                <label class="field-label" for="memberLastNameInput">Last name</label>
+                <input id="memberLastNameInput" class="input" type="text" placeholder="Smith" />
+              </div>
+            </div>
+
+            <div class="grid-2 mt-md admin-editor-grid">
+              <div>
+                <label class="field-label" for="memberPhoneInput">Phone</label>
+                <input id="memberPhoneInput" class="input" type="text" placeholder="+66912345678" />
+              </div>
+              <div>
+                <label class="field-label" for="memberAuthUidInput">Auth UID (optional)</label>
+                <input id="memberAuthUidInput" class="input" type="text" placeholder="Firebase Auth UID" />
+              </div>
+            </div>
+
+            <div class="grid-4 mt-md admin-editor-grid member-grid-4">
+              <div>
+                <label class="field-label" for="memberStatusInput">Status</label>
+                <select id="memberStatusInput" class="input">
+                  <option value="active">active</option>
+                  <option value="inactive">inactive</option>
+                  <option value="suspended">suspended</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="memberTierInput">Tier</label>
+                <select id="memberTierInput" class="input">
+                  <option value="elite_black">elite_black</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="memberOwnerTypeInput">Owner type</label>
+                <select id="memberOwnerTypeInput" class="input">
+                  <option value="resident_owner">resident_owner</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="memberPreferredLanguageInput">Preferred language</label>
+                <select id="memberPreferredLanguageInput" class="input">
+                  <option value="en">en</option>
+                  <option value="th">th</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="field-label" for="memberAvatarUrlInput">Avatar URL</label>
+            <input id="memberAvatarUrlInput" class="input" type="text" placeholder="https://..." />
+
+            <label class="field-label" for="memberOwnedUnitsInput">Owned units</label>
+            <textarea id="memberOwnedUnitsInput" class="input textarea textarea-sm" placeholder="A101|1BR|owned&#10;A102|Studio|owned"></textarea>
+            <div class="upload-note">ใช้ 1 บรรทัดต่อ 1 ห้อง ในรูปแบบ unitNo|roomType|ownershipStatus</div>
+
+            <label class="field-label" for="memberNotesInput">Notes</label>
+            <textarea id="memberNotesInput" class="input textarea textarea-sm" placeholder="Internal member notes"></textarea>
+
+            <div class="row gap wrap mt-lg">
+              <button id="saveMemberBtn" class="primary-btn" type="button">Save Member</button>
+              <button id="cancelMemberEditBtn" class="ghost-btn" type="button">Cancel edit</button>
+              <button id="deleteMemberBtn" class="danger-btn" type="button">Delete Member</button>
+            </div>
+
+            <div class="member-luxury-card mt-lg">
+              <div class="member-luxury-hero">
+                <div class="member-luxury-avatar" id="memberDetailAvatar">M</div>
+                <div class="member-luxury-copy">
+                  <div class="eyebrow gold">Member Detail Card</div>
+                  <h5 id="memberDetailName">New member</h5>
+                  <div class="member-luxury-code" id="memberDetailCode">Not created</div>
+                  <div class="member-luxury-tags">
+                    <span class="mini-badge gold" id="memberDetailTier">elite_black</span>
+                    <span class="mini-badge subtle" id="memberDetailStatus">active</span>
+                    <span class="mini-badge" id="memberDetailOwnerType">resident_owner</span>
+                  </div>
+                </div>
+              </div>
+
+              <section class="member-qr-panel">
+                <div class="panel-title-row compact-row">
+                  <h5>Member QR Preview</h5>
+                  <span class="mini-badge gold">Live card code</span>
+                </div>
+                <div class="member-qr-layout">
+                  <div class="member-qr-canvas-wrap">
+                    <canvas id="memberQrPreviewCanvas" width="164" height="164"></canvas>
+                  </div>
+                  <div class="member-qr-copy">
+                    <div class="member-qr-code" id="memberQrCodeText">Not created</div>
+                    <p class="member-qr-note">QR นี้ใช้ค่า <strong>publicCardCode</strong> ของสมาชิก เพื่อให้พนักงานสแกนจากบัตรหรือหน้า Member ได้ทันที</p>
+                    <div class="row gap wrap mt-sm">
+                      <button id="copyMemberCardCodeBtn" class="ghost-btn" type="button">Copy Card Code</button>
+                      <button id="downloadMemberQrBtn" class="primary-btn" type="button">Download QR</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <div class="member-detail-grid">
+                <div class="member-detail-item">
+                  <span>Email</span>
+                  <strong id="memberDetailEmail">-</strong>
+                </div>
+                <div class="member-detail-item">
+                  <span>Phone</span>
+                  <strong id="memberDetailPhone">-</strong>
+                </div>
+                <div class="member-detail-item">
+                  <span>Language</span>
+                  <strong id="memberDetailLanguage">en</strong>
+                </div>
+                <div class="member-detail-item">
+                  <span>Owned units</span>
+                  <strong id="memberDetailUnits">0</strong>
+                </div>
+              </div>
+
+              <div class="member-insights-grid">
+                <section class="member-insight-panel">
+                  <div class="panel-title-row compact-row">
+                    <h5>Point Summary</h5>
+                    <span class="mini-badge gold" id="memberPointTierBadge">elite_black</span>
+                  </div>
+                  <div class="member-point-summary">
+                    <div class="member-point-card">
+                      <span>Current Points</span>
+                      <strong id="memberPointCurrent">0</strong>
+                    </div>
+                    <div class="member-point-card">
+                      <span>Pending Points</span>
+                      <strong id="memberPointPending">0</strong>
+                    </div>
+                    <div class="member-point-card">
+                      <span>Lifetime Earned</span>
+                      <strong id="memberPointEarned">0</strong>
+                    </div>
+                    <div class="member-point-card">
+                      <span>Lifetime Redeemed</span>
+                      <strong id="memberPointRedeemed">0</strong>
+                    </div>
+                  </div>
+                  <div class="upload-note" id="memberPointUpdatedAt">No wallet data yet</div>
+                </section>
+
+                <section class="member-insight-panel">
+                  <div class="panel-title-row compact-row">
+                    <h5>Recent Redemptions</h5>
+                    <span class="mini-badge subtle" id="memberRedemptionCount">0 items</span>
+                  </div>
+                  <div id="memberRecentRedemptions" class="member-redemption-list"></div>
+                </section>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel mt-lg">
+        <div class="section-head">
+          <h3>Recent Transactions</h3>
+          <span class="eyebrow">Admin view</span>
+        </div>
+        <div id="adminTransactionsTable"></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <a class="nav-btn" href="./admin.html">Admin</a>
+    <a class="nav-btn" href="./resident-management.html">Resident CRM</a>
+    <a class="nav-btn" href="./members.html">Members</a>
+  </nav>
+  <div id="toast" class="toast hidden"></div>
+</body>
+</html>

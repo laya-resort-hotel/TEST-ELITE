@@ -1,0 +1,199 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myUid() {
+      return request.auth.uid;
+    }
+
+    function hasUserDoc() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(myUid()));
+    }
+
+    function userRole() {
+      return hasUserDoc()
+        ? get(/databases/$(database)/documents/users/$(myUid())).data.role
+        : null;
+    }
+
+    function isEmployeeEmailFallback() {
+      return signedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email.matches('.*@employee[.]layaresident[.]local$');
+    }
+
+    function isAdminLike() {
+      return userRole() in ['admin', 'manager', 'staff'] || isEmployeeEmailFallback();
+    }
+
+    function validSelfUserCreate(uid) {
+      return signedIn()
+        && myUid() == uid
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'role',
+          'employeeId',
+          'memberId',
+          'memberCode',
+          'publicCardCode',
+          'isActive',
+          'createdAt',
+          'updatedAt',
+          'lastLoginAt'
+        ])
+        && request.resource.data.role in ['resident', 'staff']
+        && (
+          !request.resource.data.keys().hasAny(['uid'])
+          || request.resource.data.uid == myUid()
+        );
+    }
+
+    function validSelfUserUpdate(uid) {
+      return signedIn()
+        && myUid() == uid
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'role',
+          'employeeId',
+          'memberId',
+          'memberCode',
+          'publicCardCode',
+          'isActive',
+          'createdAt',
+          'updatedAt',
+          'lastLoginAt'
+        ])
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.employeeId == resource.data.employeeId
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    function memberOwnedByCurrentUserDoc() {
+      return signedIn() && resource.data.authUid == myUid();
+    }
+
+    function memberOwnedByCurrentUser(memberId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/members/$(memberId))
+        && get(/databases/$(database)/documents/members/$(memberId)).data.authUid == myUid();
+    }
+
+    function residentOwnedByCurrentUserDoc() {
+      return signedIn() && resource.data.authUid is string && resource.data.authUid == myUid();
+    }
+
+    function residentOwnedByCurrentUser(residentId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/residents/$(residentId))
+        && get(/databases/$(database)/documents/residents/$(residentId)).data.authUid is string
+        && get(/databases/$(database)/documents/residents/$(residentId)).data.authUid == myUid();
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && (myUid() == uid || isAdminLike());
+      allow list: if isAdminLike();
+      allow create: if validSelfUserCreate(uid) || isAdminLike();
+      allow update: if validSelfUserUpdate(uid) || isAdminLike();
+      allow delete: if isAdminLike();
+    }
+
+    match /members/{memberId} {
+      allow get: if isAdminLike() || memberOwnedByCurrentUserDoc();
+      allow list: if isAdminLike() || memberOwnedByCurrentUserDoc();
+      allow create, update, delete: if isAdminLike();
+    }
+
+    match /point_wallets/{memberId} {
+      allow get: if isAdminLike() || memberOwnedByCurrentUser(memberId);
+      allow list: if isAdminLike() || (signedIn() && resource.id is string && memberOwnedByCurrentUser(resource.id));
+      allow create, update: if isAdminLike();
+      allow delete: if false;
+    }
+
+    match /point_transactions/{txId} {
+      allow get, list: if isAdminLike() || (signedIn() && resource.data.memberId is string && memberOwnedByCurrentUser(resource.data.memberId));
+      allow create: if isAdminLike();
+      allow update, delete: if false;
+    }
+
+    match /spend_transactions/{txId} {
+      allow get, list: if isAdminLike() || (signedIn() && resource.data.memberId is string && memberOwnedByCurrentUser(resource.data.memberId));
+      allow create, update: if isAdminLike();
+      allow delete: if false;
+    }
+
+    match /redemptions/{docId} {
+      allow get, list: if isAdminLike() || (signedIn() && resource.data.requestedByUid == myUid());
+      allow create: if signedIn() && request.resource.data.requestedByUid == myUid();
+      allow update: if isAdminLike() || (signedIn() && resource.data.requestedByUid == myUid());
+      allow delete: if isAdminLike();
+    }
+
+    match /news/{docId} {
+      allow read: if true;
+      allow write: if isAdminLike();
+    }
+
+    match /promotions/{docId} {
+      allow read: if true;
+      allow write: if isAdminLike();
+    }
+
+    match /benefits/{docId} {
+      allow read: if true;
+      allow write: if isAdminLike();
+    }
+
+    match /app_settings/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdminLike();
+    }
+
+    match /residents/{residentId} {
+      allow get: if isAdminLike() || residentOwnedByCurrentUserDoc();
+      allow list: if isAdminLike();
+      allow create, update, delete: if isAdminLike();
+    }
+
+    match /resident_wallets/{residentId} {
+      allow get: if isAdminLike() || residentOwnedByCurrentUser(residentId);
+      allow list: if isAdminLike();
+      allow create, update: if isAdminLike();
+      allow delete: if isAdminLike();
+    }
+
+    match /resident_cards/{residentId} {
+      allow get: if isAdminLike() || residentOwnedByCurrentUser(residentId);
+      allow list: if isAdminLike();
+      allow create, update: if isAdminLike();
+      allow delete: if isAdminLike();
+    }
+
+    match /resident_point_transactions/{transactionId} {
+      allow get, list: if isAdminLike() || (signedIn() && resource.data.residentId is string && residentOwnedByCurrentUser(resource.data.residentId));
+      allow create: if isAdminLike();
+      allow update, delete: if false;
+    }
+
+    match /resident_activity_logs/{logId} {
+      allow get, list: if isAdminLike();
+      allow create: if isAdminLike();
+      allow update, delete: if false;
+    }
+
+    match /transactions/{transactionId} {
+      allow read, write: if isAdminLike();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <title>LAYA Resident – Redemption</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0f12" />
+  <meta name="description" content="LAYA Resident rewards and redemption" />
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./assets/css/base.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+  <link rel="stylesheet" href="./assets/css/responsive.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+  <script type="module" src="./assets/js/main.js?v=20260404fix5"></script>
+</head>
+<body data-page="redemption">
+  <div id="app" class="app-shell customer-shell vault-shell">
+    <header class="vault-header vault-header-with-appbar">
+      <div class="vault-appbar-top">
+        <a class="vault-appbar-icon vault-appbar-back" href="./home.html" aria-label="Back to home">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M14.5 5 7.5 12l7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="vault-appbar-copy">
+          <div class="vault-appbar-title">LAYA Resident</div>
+          <div class="vault-appbar-subtitle">layaresortphuket.com</div>
+        </div>
+        <div class="vault-appbar-actions">
+          <button class="vault-appbar-icon" type="button" aria-label="More options">
+            <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
+          </button>
+          <button id="logoutBtn" class="vault-appbar-icon hidden" type="button" aria-label="Close and logout">
+            <svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="vault-brand-banner">
+        <div class="vault-brand-banner-logo">ELITE BLACK CARD</div>
+      </div>
+      <div class="vault-profile-strip">
+        <div class="vault-avatar" id="memberAvatarLetter">N</div>
+        <div class="vault-profile-copy">
+          <div class="vault-profile-name" id="memberName">Resident Member</div>
+          <div class="vault-profile-meta">Reward redemption</div>
+        </div>
+        <div class="vault-points-pill">
+          <strong id="memberPoints">42,580</strong>
+          <span>P</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content vault-main-content">
+      <section class="vault-section-title">PRIVILEGE</section>
+      <section class="vault-tabs-panel">
+        <div class="vault-reward-tabs">
+          <button class="vault-reward-tab active" type="button">FOR YOU</button>
+          <button class="vault-reward-tab" type="button" disabled>YOUR REWARDS</button>
+          <button class="vault-reward-tab" type="button" disabled>USED</button>
+          <button class="vault-reward-tab" type="button" disabled>EXPIRED</button>
+        </div>
+      </section>
+
+      <section class="vault-reward-group panel-white">
+        <div class="vault-reward-group-title">Reward <span aria-hidden="true">⌄</span></div>
+        <div id="rewardList" class="reward-list vault-reward-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav customer-nav vault-bottom-nav">
+    <a class="nav-btn" data-page-link="home" href="./home.html"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10.5 12 4l8 6.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 9.8V20h11V9.8" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><span class="nav-label">Home</span></a>
+    <a class="nav-btn" data-page-link="redemption" href="./redemption.html"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 9h15v11h-15z" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 9h17v-3h-17z" stroke="currentColor" stroke-width="1.9"/><path d="M12 6v14M8.2 6c-1.3 0-2.2-.8-2.2-1.9 0-.9.7-1.7 1.8-1.7 1.8 0 3 1.7 4.2 3.6C10.9 6 9.7 6 8.2 6Zm7.6 0c1.3 0 2.2-.8 2.2-1.9 0-.9-.7-1.7-1.8-1.7-1.8 0-3 1.7-4.2 3.6C13.1 6 14.3 6 15.8 6Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-label">Redemption</span></a>
+    <a class="nav-btn" data-page-link="member" href="./member.html"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5.5" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M3 9.5h18" stroke="currentColor" stroke-width="1.9"/><path d="M7 15h4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="nav-label">Member</span></a>
+    <a class="nav-btn" data-page-link="settings" href="./settings.html"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 8.4a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2Z" stroke="currentColor" stroke-width="1.9"/><path d="M12 3.5v2.1M12 18.4v2.1M20.5 12h-2.1M5.6 12H3.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5M18.2 18.2l-1.5-1.5M7.3 7.3 5.8 5.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="nav-label">Settings</span></a>
+  </nav>
+  <div id="toast" class="toast hidden"></div>
+</body>
+</html>
